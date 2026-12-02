@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+data/raw/controls_sample.json
+data/raw/kg_sentences.json
+data/raw/mean_delta_*.json
+data/raw/opentargets_seed_v4.json
+demo/*.cast
+*.mp4
+*.webm

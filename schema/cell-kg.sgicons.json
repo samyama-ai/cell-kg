@@ -1,0 +1,11 @@
+{
+  "Gene": { "color": "#2563EB", "icon": "dna", "caption": "symbol" },
+  "Drug": { "color": "#059669", "icon": "pill", "caption": "name" },
+  "CellState": { "color": "#D97706", "icon": "microscope", "caption": "cell_id" },
+  "CellType": { "color": "#0891B2", "icon": "circle-dot", "caption": "name" },
+  "Pathway": { "color": "#7C3AED", "icon": "git-branch", "caption": "name" },
+  "Disease": { "color": "#DC2626", "icon": "heart-pulse", "caption": "name" },
+  "AdverseEvent": { "color": "#E11D48", "icon": "alert-triangle", "caption": "name" },
+  "GOTerm": { "color": "#4F46E5", "icon": "network", "caption": "name" },
+  "PerturbationRun": { "color": "#9333EA", "icon": "sparkles", "caption": "run_id" }
+}

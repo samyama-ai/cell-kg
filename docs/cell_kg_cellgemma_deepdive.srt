@@ -1,0 +1,134 @@
+1
+00:00:00,150 --> 00:00:15,198
+Chapter 1: Problem Definition. Why pairing Google DeepMind's CellGemma foundation
+model with Samyama Graph unlocks closed-loop single-cell combination discovery
+across oncology and immunology.
+
+2
+00:00:15,498 --> 00:01:34,988
+Google DeepMind's CellGemma represents a major leap for computational biology: a
+Gemma 4 foundation model licensed under Apache 2.0 that predicts how an individual
+cell's transcriptome shifts after a chemical, cytokine, or CRISPR genetic
+
+3
+00:01:35,288 --> 00:02:21,622
+Historically, public biomedical knowledge graphs had to strip out either their drug
+chemistry or their adverse-event hierarchies before publishing snapshots, because
+DrugBank prohibits commercial redistribution and MedDRA requires a paid
+
+4
+00:02:21,922 --> 00:02:34,494
+Chapter 2: Terminology Walkthrough. Before walking through the four-stage
+architecture, let us define six key biological and graph-computing terms used
+throughout cell-kg.
+
+5
+00:02:34,794 --> 00:03:00,613
+First is the cell sentence representation. Rather than feeding raw sparse count
+matrices into a bespoke custom encoder, CellGemma registers nearly twenty thousand
+human protein-coding HGNC gene symbols as dedicated single tokens in the Gemma 4
+
+6
+00:03:00,913 --> 00:03:34,772
+Second is residual differential expression. Across single-cell perturbation screens,
+background experimental shift often dominates subtle compound-specific biology.
+CellGemma supplies both the unperturbed source cell sentence and the dataset-wide
+
+7
+00:03:35,072 --> 00:03:59,294
+Third is the assay-specific ExpressionDecoder MLP. Once the causal language model
+generates ranked upregulated and downregulated gene symbols, a lightweight neural
+decoder conditioned on rank position, total up and down counts, and baseline
+
+8
+00:03:59,594 --> 00:04:33,370
+Fourth is Per-Layer Embeddings and GPU residency. Although CellGemma has four point
+five billion effective compute parameters, its per-layer embedding tables bring
+total parameter storage to eight billion, or fifteen point five gigabytes in
+
+9
+00:04:33,670 --> 00:04:58,133
+Fifth is multi-layer provenance governance. Whenever a foundation model writes
+hypotheses back into a biomedical knowledge graph, researchers must prevent circular
+reasoning. Every CellGemma node and edge in cell-kg carries an explicit generated
+
+10
+00:04:58,433 --> 00:05:24,559
+Sixth is Ontology-Enriched Hierarchy safety roll-up. Two drugs with completely
+different adverse-event strings can still damage the exact same organ system. By
+linking drugs through public-domain NCI CTCAE terms up to System Organ Classes,
+
+11
+00:05:24,859 --> 00:05:38,868
+Chapter 3: Approach Breakdown. Let us trace how Samyama Graph and CellGemma execute
+together inside a single GPU runtime across four tightly coupled stages.
+
+12
+00:05:39,168 --> 00:06:34,734
+In Stage A, Samyama's embedded Rust engine loads cell-kg-base in under four hundred
+milliseconds and executes a multi-hop OpenCypher query across functional gene
+interactions and Open Targets clinical candidates, pruning three hundred forty-nine
+
+13
+00:06:35,034 --> 00:07:10,902
+Every baseline single-cell state in the 1,811-node, 8,916-edge perturbed snapshot is
+indexed simultaneously as a graph vertex with Cell Ontology lineage edges, a
+sixty-four-dimensional HNSW vector for k-nearest-neighbor state matching, and a
+
+14
+00:07:11,202 --> 00:07:23,616
+Chapter 4: Core Artifact Review. Let us examine the live outputs generated on Google
+Colab GPU and verified across all eight showcase OpenCypher queries.
+
+15
+00:07:23,916 --> 00:08:00,565
+This table reports real differential expression counts produced by Google DeepMind's
+CellGemma E4B across our paired screen. Compare how targeted kinase and epigenetic
+modulators — including Abemaciclib, Abrocitinib, Trametinib, Capmatinib, and
+
+16
+00:08:00,865 --> 00:08:51,273
+Beyond small-molecule primers, cell-kg exercises CellGemma's full multi-modal prompt
+interface: K562 leukemia CRISPR knockdowns of MYC, EZH2, HDAC1, and TYK2 conditioned
+on functional interaction sentences retrieved directly from Samyama Graph, plus
+
+17
+00:08:51,573 --> 00:09:48,780
+Once those thirty-nine perturbation runs are materialized inside cell-kg-perturbed,
+every downstream translational question executes in sub-millisecond to
+five-millisecond latency inside Samyama's embedded engine. Query two narrows
+
+18
+00:09:49,080 --> 00:10:02,788
+Chapter 5: Alternatives and Related Work. How does pairing Samyama Graph with
+CellGemma compare against standalone perturbation scripts or conventional flat
+vector retrieval?
+
+19
+00:10:03,088 --> 00:10:38,734
+Running a virtual-cell foundation model as an isolated script forces researchers to
+scan candidate interventions by brute force and stitch together downstream safety
+checks in brittle spreadsheets. Flat vector RAG retrieves unstructured literature
+
+20
+00:10:39,034 --> 00:11:10,222
+Just as importantly, architectural convergence simplifies infrastructure. Because
+Samyama compiles to a single Python Stable ABI native extension,
+SamyamaClient.embedded() runs inside the exact same Python process as PyTorch and
+
+21
+00:11:10,522 --> 00:11:19,962
+Chapter 6: Connected References. Everything shown in this walkthrough is open source
+and reproducible in under sixty seconds.
+
+22
+00:11:20,262 --> 00:11:44,121
+To explore the graph on any laptop without a GPU, clone samyama-ai slash cell-kg,
+install samyama and rich, and run demo-cli-dot-py. Both snapshots load in under half
+a second, and validate-kg-dot-py verifies strict provenance isolation alongside all
+
+23
+00:11:44,421 --> 00:12:12,271
+To run live closed-loop GPU perturbations yourself, click the Open in Colab badge in
+the repository README to launch our interactive notebook, which automatically adapts
+to free-tier T4 or L4 and A100 GPUs. Check out samyama-graph Issue 2452 and

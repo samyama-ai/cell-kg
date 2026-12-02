@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "cell-kg: Single-Cell Perturbation & Closed-Loop Drug Combination Knowledge Graph for Samyama Graph + CellGemma"
+message: "If you use cell-kg in your research or applications, please cite this repository and its upstream open data sources."
+type: dataset
+authors:
+  - name: "Samyama AI"
+    website: "https://samyama.dev"
+repository-code: "https://github.com/samyama-ai/cell-kg"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-02"
+keywords:
+  - knowledge-graph
+  - single-cell
+  - cellgemma
+  - perturbation-biology
+  - oncology
+  - drug-discovery
+  - samyama-graph

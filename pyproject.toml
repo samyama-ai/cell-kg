@@ -1,0 +1,22 @@
+[project]
+name = "cell-kg"
+version = "1.0.0"
+description = "Single-cell transcriptomic perturbation & closed-loop drug combination knowledge graph pairing Samyama Graph with Google DeepMind CellGemma (google/cellgemma-e4b)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.0",
+    "requests>=2.31.0",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+cellgemma = [
+    "samyama>=1.17.0",
+    "torch>=2.4.0",
+    "transformers>=4.50.0",
+    "accelerate>=0.34.0",
+    "safetensors>=0.4.5",
+    "huggingface_hub>=0.26.0",
+]

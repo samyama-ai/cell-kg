@@ -1,0 +1,102 @@
+# cell-kg Schema & Structural Manifold Specification (PB-03 / ADR-019 / samyama.structure/1)
+domain: biomed
+version: "1.0.0"
+
+dedup_keys:
+  Gene: symbol
+  Drug: chembl_id
+  Pathway: reactome_id
+  Disease: efo_id
+  CellType: cell_ontology_id
+  AdverseEvent: ctcae_id
+
+node_labels:
+  - label: Gene
+    pk: symbol
+    properties: [symbol, ensembl_id, name, biotype, is_surface_antigen, is_efflux_or_bypass, kg_sentence, provenance, source, license]
+  - label: Drug
+    pk: chembl_id
+    properties: [chembl_id, name, drug_type, max_clinical_phase, smiles, mechanism_of_action, has_black_box_warning, provenance, source, license]
+  - label: Pathway
+    pk: reactome_id
+    properties: [reactome_id, name, top_level_term, provenance, source, license]
+  - label: GOTerm
+    pk: go_id
+    properties: [go_id, name, aspect, provenance, source, license]
+  - label: Disease
+    pk: efo_id
+    properties: [efo_id, name, therapeutic_area, provenance, source, license]
+  - label: CellType
+    pk: cell_ontology_id
+    properties: [cell_ontology_id, name, tissue, is_healthy_lineage, provenance, source, license]
+  - label: CellState
+    pk: cell_id
+    properties: [cell_id, dataset, lineage, disease_context, is_healthy_bystander, antigen_profile, umap_x, umap_y, umap_z, top_genes_sentence, state_vec, provenance, source, license]
+  - label: AdverseEvent
+    pk: ctcae_id
+    properties: [ctcae_id, name, level, organ_system, severity_weight, provenance, source, license]
+  - label: PerturbationRun
+    pk: run_id
+    properties: [run_id, intervention_kind, intervention_name, decoder_used, concentration, up_count, down_count, post_umap_x, post_umap_y, post_umap_z, _generated, generator_model, provenance, source, license]
+
+edge_types:
+  - type: FUNCTIONAL_INTERACTS
+    from: Gene
+    to: Gene
+    source: google/cellgemma-e4b kg_sentences.json (Apache-2.0)
+  - type: PARTICIPATES_IN
+    from: Gene
+    to: Pathway
+    source: Reactome / Open Targets (CC0)
+  - type: ANNOTATED_WITH
+    from: Gene
+    to: GOTerm
+    source: Gene Ontology (CC-BY-4.0)
+  - type: TARGETS
+    from: Drug
+    to: Gene
+    source: Open Targets v4 (CC0)
+  - type: INDICATED_FOR
+    from: Drug
+    to: Disease
+    source: Open Targets v4 (CC0)
+  - type: HAS_ADVERSE_EVENT
+    from: Drug
+    to: AdverseEvent
+    source: OpenFDA / NCI CTCAE v5.0 (Public domain)
+  - type: SUBCLASS_OF
+    from: AdverseEvent
+    to: AdverseEvent
+    source: NCI CTCAE v5.0 hierarchy (OEH indexed)
+  - type: IS_A
+    from: CellType
+    to: CellType
+    source: OBO Cell Ontology CL (CC-BY-4.0, OEH indexed)
+  - type: HAS_CELL_TYPE
+    from: CellState
+    to: CellType
+    source: Cell Ontology mapping
+  - type: BASELINE_EXPRESSES
+    from: CellState
+    to: Gene
+    source: google/cellgemma-e4b controls_sample.json (Apache-2.0)
+  - type: DRIVES
+    from: Drug
+    to: PerturbationRun
+    source: CellGemma closed-loop screen (_generated)
+  - type: KNOCKS_DOWN
+    from: Gene
+    to: PerturbationRun
+    source: CellGemma CRISPRi/cytokine screen (_generated)
+  - type: APPLIED_TO
+    from: PerturbationRun
+    to: CellState
+    source: CellGemma closed-loop screen (_generated)
+  - type: UPREGULATES
+    from: PerturbationRun
+    to: Gene
+    source: CellGemma + ExpressionDecoder (_generated, lfc + residual_rank)
+  - type: DOWNREGULATES
+    from: PerturbationRun
+    to: Gene
+    source: CellGemma + ExpressionDecoder (_generated, lfc + residual_rank)

@@ -1,0 +1,53 @@
+// @query 1. Multi-Layer Graph Inventory & Provenance Split | Separate measured public biology (public-primary) from CellGemma in-silico predictions (_generated)
+MATCH (n)
+RETURN labels(n) AS entity_type, n.provenance AS provenance_layer, count(n) AS node_count
+ORDER BY node_count DESC;
+
+// @query 2. Stage-A Prior Pruning for Oncology Surface Antigens | Narrow clinical drugs with chemical SMILES to 1-2 hop regulators of ADC & CAR-T antigens
+MATCH (ag:Gene {is_surface_antigen: true})<-[:FUNCTIONAL_INTERACTS*1..2]-(reg:Gene)<-[:TARGETS]-(d:Drug)
+WHERE d.smiles <> ""
+RETURN d.name AS candidate_primer, d.max_clinical_phase AS phase, d.has_black_box_warning AS boxed_warning, count(DISTINCT ag) AS reachable_antigens, collect(DISTINCT ag.symbol) AS antigens
+ORDER BY phase DESC, reachable_antigens DESC, candidate_primer ASC
+LIMIT 12;
+
+// @query 3. Antigen-Heterogeneous Single-Cell Baseline Atlas | Inspect solid-tumor and hematologic single-cell states alongside healthy bystander sentinels in 3D PCA space
+MATCH (c:CellState)-[:HAS_CELL_TYPE]->(ct:CellType)
+RETURN c.lineage AS lineage, ct.name AS cell_ontology_term, c.is_healthy_bystander AS healthy_bystander, count(c) AS cells, avg(c.umap_x) AS mean_pca_x, avg(c.umap_y) AS mean_pca_y
+ORDER BY cells DESC;
+
+// @query 4. CellGemma Perturbation Response Overview | Summarize upregulated and downregulated differentially expressed gene counts across small-molecule, CRISPR, and cytokine screens
+MATCH (run:PerturbationRun)-[:APPLIED_TO]->(c:CellState)
+RETURN run.intervention_kind AS modality, run.intervention_name AS intervention, run.decoder_used AS decoder, count(run) AS cell_runs, avg(run.up_count) AS avg_up_genes, avg(run.down_count) AS avg_down_genes
+ORDER BY modality ASC, avg_up_genes DESC
+LIMIT 15;
+
+// @query 5. Oncology Therapeutic Window & Efflux Guard | Rank small-molecule primers that upregulate tumor genes without inducing ABCB1 multidrug efflux or healthy-bystander toxicity
+MATCH (d:Drug)-[:DRIVES]->(rt:PerturbationRun)-[:APPLIED_TO]->(ct:CellState {is_healthy_bystander: false})
+MATCH (rt)-[up:UPREGULATES]->(g:Gene)
+WHERE NOT EXISTS {
+  MATCH (rt)-[ef:UPREGULATES]->(:Gene {symbol: "ABCB1"})
+  WHERE ef.lfc > 0.5
+}
+RETURN d.name AS primer, d.max_clinical_phase AS phase, g.symbol AS upregulated_gene, g.is_surface_antigen AS surface_antigen, avg(up.lfc) AS mean_tumor_lfc, min(up.residual_rank) AS best_rank
+ORDER BY surface_antigen DESC, mean_tumor_lfc DESC
+LIMIT 15;
+
+// @query 6. Paired Tumor vs Healthy Epithelial Bystander Selectivity | Compare CellGemma transcriptional perturbation magnitude on carcinoma cells vs non-malignant RPE1 epithelium
+MATCH (d:Drug)-[:DRIVES]->(rt:PerturbationRun)-[:APPLIED_TO]->(ct:CellState {dataset: "tahoe"})
+MATCH (d)-[:DRIVES]->(rh:PerturbationRun)-[:APPLIED_TO]->(ch:CellState {dataset: "rpe1"})
+RETURN d.name AS primer, d.max_clinical_phase AS clinical_phase, avg(rt.up_count) AS tumor_up_degs, avg(rh.up_count) AS healthy_rpe1_up_degs, (avg(rt.up_count) - avg(rh.up_count)) AS tumor_selectivity_delta
+ORDER BY tumor_selectivity_delta DESC
+LIMIT 12;
+
+// @query 7. Public-Domain CTCAE v5.0 Hierarchical Organ-Toxicity Roll-Up | Roll up drug adverse events to System Organ Classes (SOC) across oncology backbones and candidate primers
+MATCH (d:Drug)-[:HAS_ADVERSE_EVENT]->(ae:AdverseEvent)-[:SUBCLASS_OF]->(soc:AdverseEvent {level: "SOC"})
+RETURN d.name AS drug, d.drug_type AS modality, soc.name AS organ_system_class, count(DISTINCT ae) AS ae_terms, max(ae.severity_weight) AS max_severity
+ORDER BY max_severity DESC, drug ASC
+LIMIT 15;
+
+// @query 8. CRISPR Knockdown & Immune Cytokine Perturbations | Inspect gene-sentence-conditioned CRISPRi knockdowns (K562) and cytokine signaling (Primary Human PBMC)
+MATCH (run:PerturbationRun)-[r:UPREGULATES]->(g:Gene)
+WHERE run.intervention_kind IN ["crispr_knockdown", "cytokine"]
+RETURN run.intervention_kind AS modality, run.intervention_name AS perturbation, run.decoder_used AS cell_context, g.symbol AS top_upregulated_gene, r.lfc AS predicted_lfc, r.residual_rank AS rank
+ORDER BY modality ASC, perturbation ASC, rank ASC
+LIMIT 16;
