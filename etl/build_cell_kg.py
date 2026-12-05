@@ -840,7 +840,7 @@ def build_graphs() -> dict[str, Any]:
             "name": "single_cell_manifold_3d",
             "label": "CellState",
             "manifold": {
-                "kind": "euclidean_3d",
+                "kind": "euclidean3d",
                 "x_prop": "umap_x",
                 "y_prop": "umap_y",
                 "z_prop": "umap_z",
